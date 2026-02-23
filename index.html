@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spin the Stat — Test 1 Review</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --accent:#22c55e;
+      --danger:#ef4444;
+      --btn:#1f2937;
+      --btnHover:#273449;
+      --ring:#334155;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% 10%, #1e293b 0%, var(--bg) 60%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{
+      width:min(1100px, 100%);
+      display:grid;
+      gap:18px;
+      grid-template-columns: 420px 1fr;
+    }
+    @media (max-width: 900px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+    .card{
+      background: rgba(17,24,39,0.85);
+      border:1px solid rgba(51,65,85,0.7);
+      border-radius:18px;
+      padding:18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      backdrop-filter: blur(8px);
+    }
+    h1{
+      margin:0 0 10px;
+      font-size:22px;
+      letter-spacing:0.2px;
+    }
+    .sub{
+      margin:0 0 14px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .toprow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .pill{
+      border:1px solid rgba(51,65,85,0.7);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:13px;
+      color:var(--text);
+      background: rgba(15,23,42,0.5);
+    }
+    .pill strong{color:#fff}
+    .btnrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    button{
+      border:1px solid rgba(51,65,85,0.85);
+      background: var(--btn);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:650;
+      letter-spacing:0.2px;
+      transition: transform .05s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    button:hover{ background: var(--btnHover); border-color: rgba(71,85,105,0.95); }
+    button:active{ transform: translateY(1px); }
+    button:disabled{
+      opacity:0.45;
+      cursor:not-allowed;
+    }
+
+    /* Wheel */
+    .wheelArea{
+      display:grid;
+      place-items:center;
+      gap:12px;
+      padding:10px 0 2px;
+    }
+    .wheelFrame{
+      position:relative;
+      width:340px;
+      height:340px;
+    }
+    .pointer{
+      position:absolute;
+      top:-6px;
+      left:50%;
+      transform:translateX(-50%);
+      width:0;height:0;
+      border-left:16px solid transparent;
+      border-right:16px solid transparent;
+      border-bottom:30px solid #fbbf24; /* amber */
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+      z-index:5;
+    }
+    .wheel{
+      width:340px;height:340px;
+      border-radius:50%;
+      border:10px solid rgba(148,163,184,0.18);
+      outline:2px solid rgba(51,65,85,0.7);
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,0.15), 0 14px 35px rgba(0,0,0,0.35);
+      background:
+        conic-gradient(
+          #60a5fa 0deg 72deg,
+          #34d399 72deg 144deg,
+          #fca5a5 144deg 216deg,
+          #a78bfa 216deg 288deg,
+          #fbbf24 288deg 360deg
+        );
+      position:absolute;
+      inset:0;
+      transform: rotate(0deg);
+      transition: transform 3.2s cubic-bezier(0.12, 0.95, 0.18, 0.99);
+    }
+    .wheelCenter{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      pointer-events:none;
+      z-index:2;
+    }
+    .hub{
+      width:92px;height:92px;
+      border-radius:50%;
+      background: rgba(15,23,42,0.88);
+      border:2px solid rgba(71,85,105,0.9);
+      display:grid;
+      place-items:center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      font-weight:800;
+      letter-spacing:0.6px;
+      color:#fff;
+      text-transform:uppercase;
+      font-size:12px;
+    }
+    .legend{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px 10px;
+      width:340px;
+      margin-top:6px;
+    }
+    .key{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:12.5px;
+      color:var(--muted);
+    }
+    .swatch{
+      width:14px;height:14px;border-radius:4px;
+      border:1px solid rgba(255,255,255,0.25);
+    }
+
+    /* Question area */
+    .qTitle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .catTag{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(51,65,85,0.75);
+      background: rgba(15,23,42,0.6);
+      color:#fff;
+      white-space:nowrap;
+    }
+    .question{
+      font-size:18px;
+      line-height:1.35;
+      margin: 0 0 14px;
+    }
+    .choices{
+      display:grid;
+      gap:10px;
+    }
+    .choiceBtn{
+      text-align:left;
+      font-weight:650;
+      padding:12px 12px;
+      border-radius:14px;
+      background: rgba(31,41,55,0.9);
+    }
+    .feedback{
+      margin-top:12px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(51,65,85,0.75);
+      background: rgba(15,23,42,0.55);
+      color:var(--text);
+      display:none;
+    }
+    .feedback.good{ border-color: rgba(34,197,94,0.55); }
+    .feedback.bad{ border-color: rgba(239,68,68,0.55); }
+    .muted{
+      color:var(--muted);
+      font-size:13px;
+      margin:8px 0 0;
+    }
+    .small{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:10px;
+      line-height:1.35;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(51,65,85,0.75);
+      background: rgba(15,23,42,0.6);
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <!-- LEFT: Wheel -->
+    <section class="card">
+      <h1>Spin the Stat 🎡</h1>
+      <p class="sub">
+        Spin the wheel to get a category, then answer a Test 1 question to score points.
+        Correct = <span style="color:var(--accent);font-weight:800;">+10</span>,
+        Wrong = <span style="color:var(--danger);font-weight:800;">-5</span>.
+      </p>
+
+      <div class="toprow">
+        <div class="pill">Score: <strong id="score">0</strong></div>
+        <div class="pill">Streak: <strong id="streak">0</strong></div>
+      </div>
+
+      <div class="wheelArea">
+        <div class="wheelFrame" aria-label="Category wheel">
+          <div class="pointer" aria-hidden="true"></div>
+          <div class="wheel" id="wheel"></div>
+          <div class="wheelCenter">
+            <div class="hub">Spin</div>
+          </div>
+        </div>
+
+        <div class="legend" aria-label="Category legend">
+          <div class="key"><span class="swatch" style="background:#60a5fa"></span> Normal &amp; Z</div>
+          <div class="key"><span class="swatch" style="background:#34d399"></span> Graphs</div>
+          <div class="key"><span class="swatch" style="background:#fca5a5"></span> Correlation</div>
+          <div class="key"><span class="swatch" style="background:#a78bfa"></span> Boxplots/IQR</div>
+          <div class="key"><span class="swatch" style="background:#fbbf24"></span> Data Concepts</div>
+        </div>
+
+        <div class="btnrow">
+          <button id="spinBtn">Spin Wheel</button>
+          <button id="resetBtn" title="Resets score and streak">Reset</button>
+        </div>
+
+        <p class="small">
+          Tip: After you spin, answer the question. Then you can spin again for a new category.
+        </p>
+      </div>
+    </section>
+
+    <!-- RIGHT: Question -->
+    <section class="card">
+      <div class="qTitle">
+        <div class="catTag" id="categoryTag">Category: —</div>
+        <div class="pill">Question #: <strong id="qNum">0</strong></div>
+      </div>
+
+      <p class="question" id="questionText">
+        Click <span class="kbd">Spin Wheel</span> to start.
+      </p>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <p class="muted" id="explain"></p>
+
+      <div class="btnrow" style="margin-top:14px;">
+        <button id="nextSpinBtn" disabled>Spin Again</button>
+        <button id="newQBtn" disabled title="New question in same category">New Question (Same Category)</button>
+      </div>
+
+      <p class="small">
+        Want this to match your exact Test 1 topics? Replace/edit the question bank inside the JavaScript section.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    // ====== Categories (5 equal slices: 72 degrees each) ======
+    const CATEGORIES = [
+      { name: "Normal & Z", color: "#60a5fa" },
+      { name: "Graphs", color: "#34d399" },
+      { name: "Correlation", color: "#fca5a5" },
+      { name: "Boxplots/IQR", color: "#a78bfa" },
+      { name: "Data Concepts", color: "#fbbf24" },
+    ];
+
+    // ====== Question Bank (edit freely!) ======
+    // Each question: { q, choices: [..], answerIndex, explain }
+    const QUESTIONS = {
+      "Normal & Z": [
+        {
+          q: "Using the 68–95–99.7 rule, about what percent of data lie within 2 standard deviations of the mean?",
+          choices: ["About 68%", "About 95%", "About 99.7%", "About 50%"],
+          answerIndex: 1,
+          explain: "Within 2 SD is about 95% by the 68–95–99.7 rule."
+        },
+        {
+          q: "A z-score tells you…",
+          choices: [
+            "the original units of a value",
+            "how many standard deviations a value is from the mean",
+            "the median of the data",
+            "the correlation between two variables"
+          ],
+          answerIndex: 1,
+          explain: "z = (value − mean) / SD, so it measures SDs from the mean."
+        },
+        {
+          q: "If a Normal model is appropriate, the distribution is typically…",
+          choices: ["Skewed right", "Bimodal", "Unimodal and symmetric", "Categorical"],
+          answerIndex: 2,
+          explain: "Normal distributions are unimodal and symmetric."
+        },
+      ],
+
+      "Graphs": [
+        {
+          q: "To create a scatterplot, both variables must be…",
+          choices: ["Categorical", "Quantitative", "Identifiers", "Text labels"],
+          answerIndex: 1,
+          explain: "Scatterplots show relationships between two quantitative variables."
+        },
+        {
+          q: "Which graph is best for showing the distribution of ONE quantitative variable?",
+          choices: ["Histogram", "Bar chart", "Pie chart", "Venn diagram"],
+          answerIndex: 0,
+          explain: "Histograms show distributions for quantitative variables."
+        },
+        {
+          q: "A bar chart is typically used for…",
+          choices: ["Quantitative intervals (bins)", "Two quantitative variables", "Categorical data counts", "Outliers only"],
+          answerIndex: 2,
+          explain: "Bar charts display counts/percents for categories."
+        },
+      ],
+
+      "Correlation": [
+        {
+          q: "If the correlation coefficient r is close to 0, that implies…",
+          choices: [
+            "a strong negative linear relationship",
+            "a strong positive linear relationship",
+            "little to no linear relationship",
+            "the variables are the same"
+          ],
+          answerIndex: 2,
+          explain: "r measures strength/direction of LINEAR association; near 0 means weak linear association."
+        },
+        {
+          q: "A correlation of r = -0.85 suggests…",
+          choices: ["Strong positive linear association", "Strong negative linear association", "No relationship at all", "A curved relationship for sure"],
+          answerIndex: 1,
+          explain: "Negative sign indicates downward trend; magnitude near 1 indicates strong linear association."
+        },
+        {
+          q: "Correlation is most appropriate to describe the relationship in a…",
+          choices: ["bar chart", "scatterplot with an approximately linear pattern", "pie chart", "histogram"],
+          answerIndex: 1,
+          explain: "Correlation summarizes linear association between two quantitative variables."
+        },
+      ],
+
+      "Boxplots/IQR": [
+        {
+          q: "The IQR is defined as…",
+          choices: ["Q1 − Q3", "Q3 − Q1", "Mean − Median", "Max − Min"],
+          answerIndex: 1,
+          explain: "IQR = Q3 − Q1."
+        },
+        {
+          q: "The upper fence for outliers is…",
+          choices: ["Q3 + 1.5×IQR", "Q3 − 1.5×IQR", "Q1 + 3×IQR", "Mean + 2×SD"],
+          answerIndex: 0,
+          explain: "Upper fence = Q3 + 1.5×IQR (lower fence = Q1 − 1.5×IQR)."
+        },
+        {
+          q: "In a boxplot, the line inside the box represents the…",
+          choices: ["Mean", "Median", "Mode", "Standard deviation"],
+          answerIndex: 1,
+          explain: "The line in the box is the median."
+        },
+      ],
+
+      "Data Concepts": [
+        {
+          q: "Which is an example of a quantitative variable?",
+          choices: ["Eye color", "Brand of phone", "Height (in inches)", "Favorite team"],
+          answerIndex: 2,
+          explain: "Quantitative variables are numerical measurements like height."
+        },
+        {
+          q: "A normal probability (QQ) plot suggests normality when…",
+          choices: ["The points fall roughly on a straight line", "The bars are tall", "The p-value is always low", "There are many categories"],
+          answerIndex: 0,
+          explain: "In a normal probability plot, points close to a straight line indicate approximate normality."
+        },
+        {
+          q: "Why might actual data percentages differ from a Normal model’s predicted percentages?",
+          choices: [
+            "Because models are always exact",
+            "Because real data may not be perfectly Normal",
+            "Because the mean cancels out",
+            "Because z-scores are illegal"
+          ],
+          answerIndex: 1,
+          explain: "If the distribution isn’t truly Normal, model-based percentages won’t match perfectly."
+        },
+      ],
+    };
+
+    // ====== State ======
+    const wheelEl = document.getElementById("wheel");
+    const spinBtn = document.getElementById("spinBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const nextSpinBtn = document.getElementById("nextSpinBtn");
+    const newQBtn = document.getElementById("newQBtn");
+
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const categoryTagEl = document.getElementById("categoryTag");
+    const qNumEl = document.getElementById("qNum");
+    const questionTextEl = document.getElementById("questionText");
+    const choicesEl = document.getElementById("choices");
+    const feedbackEl = document.getElementById("feedback");
+    const explainEl = document.getElementById("explain");
+
+    let rotation = 0;
+    let currentCategory = null;
+    let currentQuestion = null;
+    let questionCount = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+
+    function setScore(delta){
+      score += delta;
+      scoreEl.textContent = score;
+    }
+    function setStreak(newVal){
+      streak = newVal;
+      streakEl.textContent = streak;
+    }
+
+    function pickRandomQuestion(categoryName){
+      const pool = QUESTIONS[categoryName] ?? [];
+      if (pool.length === 0) return null;
+      // Basic random pick (can repeat; fine for review)
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function renderQuestion(categoryName){
+      currentCategory = categoryName;
+      currentQuestion = pickRandomQuestion(categoryName);
+      answered = false;
+
+      feedbackEl.style.display = "none";
+      feedbackEl.className = "feedback";
+      explainEl.textContent = "";
+
+      if (!currentQuestion){
+        categoryTagEl.textContent = `Category: ${categoryName}`;
+        questionTextEl.textContent = "No questions found for this category. Add some in the question bank!";
+        choicesEl.innerHTML = "";
+        nextSpinBtn.disabled = false;
+        newQBtn.disabled = false;
+        return;
+      }
+
+      questionCount += 1;
+      qNumEl.textContent = questionCount;
+      categoryTagEl.textContent = `Category: ${categoryName}`;
+      questionTextEl.textContent = currentQuestion.q;
+
+      choicesEl.innerHTML = "";
+      currentQuestion.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choiceBtn";
+        btn.textContent = `${String.fromCharCode(65 + idx)}. ${choice}`;
+        btn.onclick = () => handleAnswer(idx);
+        choicesEl.appendChild(btn);
+      });
+
+      nextSpinBtn.disabled = true;
+      newQBtn.disabled = true;
+    }
+
+    function lockChoices(){
+      Array.from(choicesEl.querySelectorAll("button")).forEach(b => b.disabled = true);
+    }
+
+    function handleAnswer(selectedIndex){
+      if (!currentQuestion || answered) return;
+      answered = true;
+      lockChoices();
+
+      const correct = selectedIndex === currentQuestion.answerIndex;
+
+      if (correct){
+        setScore(+10);
+        setStreak(streak + 1);
+        feedbackEl.textContent = "✅ Correct! +10 points.";
+        feedbackEl.classList.add("good");
+      } else {
+        setScore(-5);
+        setStreak(0);
+        const correctLetter = String.fromCharCode(65 + currentQuestion.answerIndex);
+        feedbackEl.textContent = `❌ Not quite. -5 points. Correct answer: ${correctLetter}.`;
+        feedbackEl.classList.add("bad");
+      }
+
+      feedbackEl.style.display = "block";
+      explainEl.textContent = `Explanation: ${currentQuestion.explain}`;
+
+      nextSpinBtn.disabled = false;
+      newQBtn.disabled = false;
+    }
+
+    // Map rotation angle to category slice under pointer.
+    // Pointer is at 0 degrees (top). Our wheel rotates clockwise.
+    // We'll compute the final angle at the top after rotation.
+    function categoryFromRotation(deg){
+      const normalized = ((deg % 360) + 360) % 360; // 0..359
+      // Because wheel rotates, the slice at the pointer is determined by the inverse angle.
+      const pointerAngle = (360 - normalized) % 360;
+
+      // 5 slices: [0-72), [72-144), ...
+      const sliceSize = 360 / CATEGORIES.length; // 72
+      const index = Math.floor(pointerAngle / sliceSize) % CATEGORIES.length;
+      return CATEGORIES[index].name;
+    }
+
+    function spinWheel(){
+      // Disable spin while spinning
+      spinBtn.disabled = true;
+      nextSpinBtn.disabled = true;
+      newQBtn.disabled = true;
+
+      feedbackEl.style.display = "none";
+      explainEl.textContent = "";
+      choicesEl.innerHTML = "";
+      questionTextEl.textContent = "Spinning…";
+
+      // Random spin: several full turns + random offset
+      const extraTurns = 4 + Math.floor(Math.random() * 4); // 4-7 turns
+      const randomOffset = Math.floor(Math.random() * 360);
+
+      rotation += extraTurns * 360 + randomOffset;
+
+      wheelEl.style.transform = `rotate(${rotation}deg)`;
+
+      // Wait for CSS transition
+      setTimeout(() => {
+        const cat = categoryFromRotation(rotation);
+        renderQuestion(cat);
+        spinBtn.disabled = false;
+      }, 3300);
+    }
+
+    function resetGame(){
+      score = 0; streak = 0; questionCount = 0;
+      scoreEl.textContent = "0";
+      streakEl.textContent = "0";
+      qNumEl.textContent = "0";
+      currentCategory = null;
+      currentQuestion = null;
+      answered = false;
+
+      categoryTagEl.textContent = "Category: —";
+      questionTextEl.textContent = "Click Spin Wheel to start.";
+      choicesEl.innerHTML = "";
+      feedbackEl.style.display = "none";
+      explainEl.textContent = "";
+      nextSpinBtn.disabled = true;
+      newQBtn.disabled = true;
+    }
+
+    spinBtn.addEventListener("click", spinWheel);
+    nextSpinBtn.addEventListener("click", spinWheel);
+    newQBtn.addEventListener("click", () => {
+      if (!currentCategory) return;
+      renderQuestion(currentCategory);
+    });
+    resetBtn.addEventListener("click", resetGame);
+  </script>
+</body>
+</html>
